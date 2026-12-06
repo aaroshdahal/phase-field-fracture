@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive phase-field fracture: AMRC and AMRC-CLIP</title>
+<meta name="description" content="Two papers on phase-field fracture simulations that concentrate the computational effort at the crack tips: adaptive mesh refinement and coarsening (AMRC), and crack-tip localization of the solve (AMRC-CLIP).">
+<meta property="og:title" content="Adaptive phase-field fracture: AMRC and AMRC-CLIP">
+<meta property="og:description" content="Fine mesh only at the crack tips (AMRC), then solve only at the crack tips (AMRC-CLIP).">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aaroshdahal.github.io/phase-field-fracture/assets/video/clip_surf2x_clip.jpg">
+<meta property="og:url" content="https://aaroshdahal.github.io/phase-field-fracture/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<div class="topbar">
+  <nav class="page nav" aria-label="Site">
+    <a class="home" href="./">Phase-field fracture</a>
+    <span class="links-r"><a href="amrc/">AMRC</a><a href="amrc-clip/">AMRC-CLIP</a></span>
+  </nav>
+</div>
+
+<header class="hero page">
+  <p class="eyebrow">Phase-field fracture · Georgia Tech</p>
+  <h1>Fracture simulations that localize computation at the crack tip</h1>
+  <p class="lead">The cost of phase-field models comes from a length scale \(\varepsilon\) that the mesh must resolve, and from solving the
+    equations over the entire domain at every iteration. These two papers concentrate both on the parts of the domain where the phase field
+    is anticipated to evolve.</p>
+</header>
+
+<section class="page" aria-label="What each method localizes">
+  <table class="ladder">
+    <thead><tr><th></th><th>Fine mesh</th><th>Equations solved</th></tr></thead>
+    <tbody>
+      <tr><td><i class="sw ref"></i>Uniform mesh</td><td>everywhere</td><td>everywhere</td></tr>
+      <tr><td><i class="sw" style="--c:var(--amrc)"></i>AMRC</td><td class="hot">where cracks nucleate or propagate</td><td>everywhere</td></tr>
+      <tr><td><i class="sw" style="--c:var(--clip)"></i>AMRC-CLIP</td><td class="hot">where cracks nucleate or propagate</td><td class="hot">where cracks nucleate or propagate</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page projects" aria-label="Projects">
+
+  <article class="proj">
+    <a class="frame" href="amrc/" aria-label="AMRC project page">
+      <video width="1920" height="384" poster="assets/video/amrc_thermal_amrc.jpg" muted playsinline loop preload="metadata" aria-hidden="true">
+        <source src="assets/video/amrc_thermal_amrc.mp4" type="video/mp4"></video>
+    </a>
+    <p class="eyebrow"><i style="--c:var(--amrc)"></i>Paper 1 · AMRC · arXiv 2026</p>
+    <h2><a href="amrc/">Adaptive Mesh Coarsening for Efficient Phase-Field Fracture Simulations</a></h2>
+    <p class="by">Aarosh Dahal, Abhinav Gupta, Aditya Kumar</p>
+    <p>A refinement indicator from the material strength surface refines the mesh just before the material breaks. Every mesh is rebuilt
+      from a coarse base mesh, so the broken wake returns to it as a crack band and the fine mesh travels with the crack tips.</p>
+    <div class="facts">
+      <div><b>20×</b><span>faster than a uniform mesh for the surfing problem</span></div>
+      <div><b>≈ constant</b><span>number of elements as the crack grows in the surfing problem</span></div>
+    </div>
+    <div class="links">
+      <a class="lb primary" href="amrc/">Project page</a>
+      <a class="lb" href="https://arxiv.org/abs/2609.21201">Paper</a>
+      <a class="lb" href="https://github.com/Aditya-Kumar-Lab-GT/AMRC">Code</a>
+    </div>
+  </article>
+
+  <article class="proj">
+    <a class="frame" href="amrc-clip/" aria-label="AMRC-CLIP project page">
+      <video width="1920" height="640" poster="assets/video/clip_surf2x_clip.jpg" muted playsinline loop preload="metadata" aria-hidden="true">
+        <source src="assets/video/clip_surf2x_clip.mp4" type="video/mp4"></video>
+    </a>
+    <p class="eyebrow"><i style="--c:var(--clip)"></i>Paper 2 · AMRC-CLIP · arXiv 2026</p>
+    <h2><a href="amrc-clip/">Adaptive Crack-Tip Localization of Phase-Field Fracture Computations</a></h2>
+    <p class="by">Aarosh Dahal, Aditya Kumar</p>
+    <p>The fracture problem is solved only on a small patch around the crack tip. The linear-elastic rest of the domain is condensed onto the
+      patch boundary through a Schur complement whose factorization is reused while the patch stays in place.</p>
+    <div class="facts">
+      <div><b><small>up to</small> 22.8×</b><span>faster than AMRC for the surfing problem</span></div>
+      <div><b>&lt; 0.5%</b><span>difference in every global response across four benchmarks</span></div>
+    </div>
+    <div class="links">
+      <a class="lb primary" href="amrc-clip/">Project page</a>
+      <a class="lb" href="https://arxiv.org/abs/2610.22888">Paper</a>
+      <a class="lb" href="https://github.com/Aditya-Kumar-Lab-GT/AMRC-CLIP">Code</a>
+    </div>
+  </article>
+
+</section>
+
+<footer class="page foot">
+  <p>Figures and videos are rendered from the simulation data of the papers (computed with FEniCSx).</p>
+  <p>Supported by the U.S. National Science Foundation (CMMI-2404808, 2541441).</p>
+</footer>
+
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  // play the card videos only while visible, and never with reduced motion
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var v = e.target;
+      if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
+    });
+  }, { threshold: 0.3 });
+  Array.prototype.forEach.call(document.querySelectorAll(".proj video"), function (v) { v.muted = true; io.observe(v); });
+})();
+</script>
+</body>
+</html>

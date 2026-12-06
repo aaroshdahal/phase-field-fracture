@@ -1,0 +1,3 @@
+# build intermediates; the pages load assets/data/*.js
+assets/data/*.json
+assets/data/videos/
