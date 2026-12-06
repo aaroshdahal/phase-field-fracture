@@ -77,8 +77,9 @@
     </div>
     <div class="vctrl"></div>
   </div>
-  <p class="cap"><b>Thermal shock of a ceramic slab.</b> All three meshes predict the same array of cracks. AMR stays refined along every
-    crack; AMRC refines only around the crack tips and returns the wake to the coarse base mesh (<a href="#thermal">3.5</a>).</p>
+  <p class="cap"><b>Thermal shock of a ceramic slab.</b> All three meshes predict the same array of cracks. Both adaptive meshes first
+    refine the cooled edges where the cracks nucleate; after that, AMR stays refined along every crack, while AMRC refines only around the
+    crack tips and returns the wake to the coarse base mesh (<a href="#thermal">3.5</a>).</p>
   <div class="keys"><span class="key refined">refined edges</span><span class="key active">active cells</span><span class="key crack">phase-field crack</span><span>the uniform mesh is drawn as a tint</span></div>
   <div class="kpis">
     <div><b>20×</b><span>faster than a uniform mesh for the surfing problem</span></div>
@@ -329,9 +330,10 @@
       <div id="ch-thermal"></div>
     </div>
     <p class="take"><span class="lbl">Result</span>The indicator first refines the whole cooled boundary layer, where an array of cracks
-      nucleates: both adaptive meshes peak at 173,690 elements at \(t\approx0.008\) s. Once the cracks have formed, that refinement is
-      released. AMR then stays refined along every crack and keeps growing with the total crack length, while AMRC keeps a refined window
-      only at the crack tips, so its count stays between about 70,000 and 83,000.</p>
+      nucleates: both adaptive meshes jump to 173,690 elements at \(t\approx0.008\) s. Once the cracks have formed, that refinement is
+      released. AMR then stays refined along every crack and keeps growing with the total crack length, to about 275,000 elements by
+      \(t=0.4\) s, while AMRC keeps a refined window only at the crack tips, so from \(t\approx0.02\) s on its count stays between about
+      70,000 and 83,000.</p>
   </article>
 </section>
 
