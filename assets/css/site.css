@@ -442,6 +442,7 @@ table.data td.num { color: var(--ink); font-weight: 600; }
 
 .foot { margin-top: 96px; padding: 22px 0 48px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.6; color: var(--muted); }
 .foot p { margin: 0; }
+.foot .group { margin-bottom: 12px; font-size: 14px; color: var(--ink-2); }
 .foot .fnav { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 10px; }
 .foot .fnav a { color: var(--ink-2); text-decoration: none; }
 .foot .fnav a:hover { color: var(--ink); }
