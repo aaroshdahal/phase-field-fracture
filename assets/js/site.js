@@ -1,7 +1,8 @@
 /* Shared behaviour for the AMRC / AMRC-CLIP project pages.
    No dependencies. Exposes window.Site with:
      Site.lineChart(el, cfg)     SVG line chart with crosshair tooltip and an optional playhead
-     Site.videoGroup(el, opts)   synchronized <video>s with one control bar, live counters, linked charts
+     Site.videoGroup(el, opts)   synchronized <video>s with one control bar, live counters, linked charts,
+                                 and opts.onFrame(i) for anything else that follows the frames
      Site.compare(el)            before/after slider
      Site.stepper(el, opts)      tabbed image stepper
      Site.bars(el, rows, opts)   horizontal bar chart (HTML)
@@ -325,11 +326,13 @@
       el("line", { y1: m.t, y2: m.t + ph }, this.xh);
       this.xhDots = el("g", null, this.xh);
       var ov = el("rect", { x: m.l, y: m.t, width: pw, height: ph, fill: "transparent", style: "cursor:crosshair" }, svg);
-      ov.addEventListener("pointermove", function (ev) { self.hover(ev); });
-      ov.addEventListener("pointerleave", function () { self.unhover(); });
-      ov.addEventListener("pointerdown", function (ev) { self.hover(ev); });
+      ov.addEventListener("pointermove", function (ev) { self._hov = { clientX: ev.clientX, clientY: ev.clientY }; self.hover(ev); });
+      ov.addEventListener("pointerleave", function () { self._hov = null; self.unhover(); });
+      ov.addEventListener("pointerdown", function (ev) { self._hov = { clientX: ev.clientX, clientY: ev.clientY }; self.hover(ev); });
     }
     if (this.ph !== null) this.setPlayhead(this.ph);
+    // a chart redrawn under the pointer (one animated with a video) keeps its tooltip
+    if (this._hov && cfg.hover !== false) this.hover(this._hov);
   };
   LineChart.prototype.drawMarkers = function () {
     var g = this.mkG, X = this.X, Y = this.Y;
@@ -574,6 +577,7 @@
       var x = typeof lk.x === "function" ? lk.x(i) : lk.x[Math.min(i, lk.x.length - 1)];
       lk.chart.setPlayhead(x);
     });
+    if (this.opts.onFrame) this.opts.onFrame(i, this.meta);
   };
 
   // ------------------------------------------------------------------ compare slider

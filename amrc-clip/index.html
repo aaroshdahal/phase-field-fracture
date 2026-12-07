@@ -95,21 +95,21 @@
   <div class="points">
     <div>
       <span class="n">1</span>
-      <h4>Localize</h4>
+      <h4>Patch around the crack tip</h4>
       <p>The patch is the refined window around the crack tip plus a margin of base cells. Its size is set by \(\varepsilon\), not by the
         size of the structure or the length of the crack.</p>
     </div>
     <div>
       <span class="n">2</span>
-      <h4>Condense</h4>
+      <h4>Condensed exterior</h4>
       <p>The linear-elastic exterior is eliminated through a Schur complement onto the patch interface. Its Cholesky factorization is reused
         while the patch stays in place, often for hundreds of staggered iterations.</p>
     </div>
     <div>
       <span class="n">3</span>
-      <h4>Freeze</h4>
-      <p>The phase field is frozen outside the patch: exact ahead of the crack, a small approximation in the wake. The tip-and-wake variant
-        is exact.</p>
+      <h4>Frozen phase field outside the patch</h4>
+      <p>The phase field is frozen outside the patch, which is the only approximation of the approach. The tip-and-wake variant is
+        exact.</p>
     </div>
   </div>
   <details class="tg" style="margin-top:32px">
@@ -137,7 +137,7 @@
     <div class="frame"><img src="../assets/img/clip_anatomy.webp" width="1600" height="988" loading="lazy" alt="Close-up of a crack tip: a pink patch of refined cells around the green active cells, outlined by the interface, inside a gray coarse exterior mesh that also carries the crack band of the wake"></div>
     <div>
       <div class="keys vertical" style="margin:0"><span class="key patch">patch \(P\)</span><span class="key iface">interface \(I\)</span><span class="key exterior">exterior \(E\)</span><span class="key active">active cells</span><span class="key crack">phase-field crack</span></div>
-      <p class="cap">AMRC-CLIP on the surfing problem at \(t=0.6\) s. The patch holds the refined window around the active cells, a margin
+      <p class="cap">AMRC-CLIP on the surfing problem. The patch holds the refined window around the active cells, a margin
         of coarse base cells, and the cells of the previous window, where the phase field still evolves slightly. Everything else, including
         the crack band of the wake, is the exterior.</p>
     </div>
@@ -150,9 +150,9 @@
   </div>
   <p class="where">\(\mathcal A\): active set of the strength-based indicator of AMRC; \(\mathcal A_\text{prev}\): that of the previous
     refined window; \(D\): base cells with a node where \(v<1-10^{-5}\); \(N(S)\): \(S\) together with every base cell that shares a node with
-    it; \(R_p=4\varepsilon\). The tip never has to be tracked explicitly.</p>
+    it; \(R_p=4\varepsilon\).</p>
 
-  <h3><span class="sn">2.2</span>Condense the exterior</h3>
+  <h3><span class="sn">2.2</span>Static condensation of the exterior</h3>
   <div class="schematic">
     <div class="bm" aria-label="Block structure of the linear system before and after condensation">
       <div class="bm-row">
@@ -183,41 +183,22 @@
       <div class="eq">
         \[ \begin{aligned} \hat K_{II}&=K^E_{II}-K_{IE}\,K_{EE}^{-1}\,K_{EI}\\ \hat f_{I}&=f_{I}-K_{IE}\,K_{EE}^{-1}\,f_{E} \end{aligned} \]
       </div>
-      <p>The classical static condensation of structural analysis. \(\hat K_{II}\), the discrete Steklov–Poincaré operator of the exterior
-        (a Dirichlet-to-Neumann map), is the <em>exact</em> stiffness with which the exterior resists a displacement of the interface.</p>
+      <p>\(\hat K_{II}\), the discrete Steklov–Poincaré operator of the exterior (a Dirichlet-to-Neumann map), is the <em>exact</em>
+        stiffness with which the exterior resists a displacement of the interface.</p>
       <p>It costs one sparse Cholesky factorization of \(K_{EE}\) and one forward and backward substitution per interface degree of freedom,
-        reused while the patch stays put; the exterior displacement is recovered only at the end of a step. For dynamics, \(K\) and \(f\) are
+        reused while the patch is unchanged; the exterior displacement is recovered only at the end of a step. For dynamics, \(K\) and \(f\) are
         the effective stiffness and force of the time integrator, and \(\hat f_I\) is re-formed every time step.</p>
     </div>
   </div>
 
-  <h3><span class="sn">2.3</span>Freeze, and move only when needed</h3>
+  <h3><span class="sn">2.3</span>Frozen phase field in the exterior</h3>
   <div class="text"><p>The phase field is frozen in the exterior and on the interface. Ahead of the crack this is exact: with the AT1 model
-    the phase field stays at \(v=1\) until the strength surface is reached, which is precisely what the indicator watches. In the wake it is a
-    small approximation, made tiny by keeping the previous window in the patch. The patch is rebuilt in three situations:</p></div>
-  <div class="cols">
-    <div>
-      <div class="n">Trigger 1</div>
-      <h4>The tip outgrows the patch</h4>
-      <p>An active cell in the patch is still coarse and the new refined window does not fit inside the current patch. Checked after every
-        displacement solve.</p>
-    </div>
-    <div>
-      <div class="n">Trigger 2</div>
-      <h4>The first exterior layer activates</h4>
-      <p>A cell of the first layer of exterior cells becomes active. Checking it needs the fields in that one layer only.</p>
-    </div>
-    <div>
-      <div class="n">Trigger 3</div>
-      <h4>Something happens far away</h4>
-      <p>An exterior cell farther from the patch is active at the end of a step, for instance where a new crack nucleates or under dynamic
-        loading. The patch moves to include it.</p>
-    </div>
-  </div>
+    the phase field stays at \(v=1\) until the strength surface is reached, which the indicator detects. In the wake it is a small
+    approximation, kept small by including the previous window in the patch.</p></div>
 
   <h3><span class="sn">2.4</span>Tip-and-wake variant</h3>
-  <div class="text"><p>With \(P_\text{TW}=B(\mathcal A,R_p)\cup N(D)\), AMRC-CLIP-TW keeps the whole fractured region in the patch, so the
-    exterior is intact material and the result is exact with respect to AMRC. The price: the patch grows with the crack.</p></div>
+  <div class="text"><p>With \(P_\text{TW}=B(\mathcal A,R_p)\cup N(D)\), AMRC-CLIP-TW keeps the whole fractured region in the patch. The
+    exterior is then intact material and the result is exact with respect to AMRC, but the patch grows with the crack.</p></div>
   <p class="fine">Implemented in FEniCSx (DOLFINx&nbsp;0.9) on top of the AMRC refinement and coarsening routines. \(K_{EE}\) is factorized
     with CHOLMOD; on the patch, the displacement problem is solved by conjugate gradients preconditioned with the Cholesky factor of an earlier
     patch matrix, and the phase-field problem by PETSc's reduced-space active-set Newton method.</p>
@@ -238,7 +219,7 @@
 
   <!-- 3.1 surfing -->
   <article class="case" id="surfing">
-    <div class="case-head"><h3><span class="sn">3.1</span>Surfing: how the gain scales with the domain</h3><span class="tag">Quasi-static · 2D</span></div>
+    <div class="case-head"><h3><span class="sn">3.1</span>Surfing crack on two domain sizes</h3><span class="tag">Quasi-static · 2D</span></div>
     <p class="setup"><span class="lbl">Setup</span>The surfing strip on its original 30&nbsp;mm × 10&nbsp;mm domain and on a doubled
       60&nbsp;mm × 20&nbsp;mm domain, with the same \(\varepsilon\), \(h_0\) and \(h_\text{min}\). The doubled case is animated at the top.</p>
     <div class="seg" id="seg-surf" role="group" aria-label="Domain size">
@@ -264,14 +245,6 @@
     <p class="take"><span class="lbl">Result</span>\(G\) differs from AMRC by 0.142% on the original domain and 0.167% on the doubled one;
       the TW variant agrees exactly. Doubling the dimensions quadruples the base mesh, yet the patch barely changes, and the speed-up over AMRC
       grows from 6.9× to 22.8×.</p>
-    <details class="tg take-more">
-      <summary>Details</summary>
-      <p>On the original domain AMRC has about 1.3&nbsp;×&nbsp;10<sup>4</sup> nodes, while AMRC-CLIP solves on about
-        9&nbsp;×&nbsp;10<sup>2</sup> before the crack moves and 1.6&nbsp;×&nbsp;10<sup>3</sup> while it propagates; the TW patch grows with the
-        crack, which is twice as long on the larger domain. On the doubled domain the wall time of AMRC grows almost tenfold while that of
-        AMRC-CLIP only triples: what still grows is the refactorization of \(K_{EE}\) at every patch move, which scales with the domain. AMRC
-        itself would be faster with a base mesh coarser than the crack band; here, for simplicity, the two are equal.</p>
-    </details>
   </article>
 
   <!-- 3.2 dynamic -->
@@ -294,15 +267,8 @@
         </div>
       </div>
     </div>
-    <p class="take"><span class="lbl">Result</span>Energies differ from AMRC by 0.420% (elastic) and 0.024% (kinetic). The patch splits by
-      itself into one piece per branch, with no special treatment, and AMRC-CLIP is 2.2× faster than AMRC.</p>
-    <details class="tg take-more">
-      <summary>Details</summary>
-      <p>The patch stays almost empty until the crack starts to grow at about 4&nbsp;µs, swells to about 1.2&nbsp;×&nbsp;10<sup>4</sup> nodes
-        while the indicator flags the broad region where the tip splits (23–30&nbsp;µs), and then splits into two pieces, leaving the branching
-        point in the exterior. Late in the run it also moves to small regions flagged at the loaded edges (trigger 3). The speed-up is smaller
-        than for surfing because the patch is a larger fraction of the mesh.</p>
-    </details>
+    <p class="take"><span class="lbl">Result</span>Energies differ from AMRC by 0.420% (elastic) and 0.024% (kinetic). The patch splits into
+      one piece per branch without any special treatment, and AMRC-CLIP is 2.2× faster than AMRC.</p>
   </article>
 
   <!-- 3.3 shear -->
@@ -324,16 +290,6 @@
     </div>
     <p class="take"><span class="lbl">Result</span>The crack kinks and runs downward, and the patch encloses the whole crack front. The force
       peaks at about 230&nbsp;N at \(u_x\approx0.037\) mm and the curves differ by 0.158% on average; the wall time is about halved.</p>
-    <details class="tg take-more">
-      <summary>Details and close-up</summary>
-      <p>Until \(u_x\approx0.0155\) mm nothing is flagged: AMRC solves on its base mesh of about 6.3&nbsp;×&nbsp;10<sup>4</sup> nodes,
-        AMRC-CLIP on a few hundred. During propagation the AMRC mesh settles at about 9.5&nbsp;×&nbsp;10<sup>4</sup> nodes and the patch at
-        about 3.4&nbsp;×&nbsp;10<sup>4</sup>. After the peak the force decreases to about 157&nbsp;N.</p>
-      <figure>
-        <div class="frame"><img src="../assets/img/clip_shear3d_close.webp" width="1800" height="1300" loading="lazy" alt="Close-up of the 3D patch: a pink block of refined tetrahedra around the crack front, with the exterior drawn transparent"></div>
-        <figcaption class="fine">Close-up of the patch around the crack front; the exterior is drawn transparent.</figcaption>
-      </figure>
-    </details>
   </article>
 
   <!-- 3.4 coalescence -->
@@ -361,13 +317,6 @@
     <p class="take"><span class="lbl">Result</span>Reactions differ by 0.0017% (\(F_x\)) and 0.024% (\(F_y\)). The initial patch around all
       32 tips has 3.5&nbsp;×&nbsp;10<sup>3</sup> nodes against 4.2&nbsp;×&nbsp;10<sup>4</sup> for AMRC, and while the cracks coalesce it still
       holds about half as many nodes as the AMRC mesh.</p>
-    <details class="tg take-more">
-      <summary>Details</summary>
-      <p>Both reactions rise linearly to about 2.1&nbsp;×&nbsp;10<sup>3</sup>&nbsp;N at \(\bar u=0.0028\) mm, when the cracks of the second
-        column coalesce into one crack from the bottom to the top edge: \(F_x\) drops to zero and \(F_y\) to about
-        1.2&nbsp;×&nbsp;10<sup>3</sup>&nbsp;N. Horizontal cracks then connect it to the left edge (\(\bar u=0.0042\) mm) and to the right edge
-        (\(\bar u=0.00485\) mm), where the cell fails. The patches merge as the cracks link up.</p>
-    </details>
   </article>
 </section>
 

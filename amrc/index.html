@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AMRC: Adaptive Mesh Coarsening for Efficient Phase-Field Fracture Simulations</title>
-<meta name="description" content="AMRC refines the mesh only where the material strength is about to be reached and coarsens the broken wake of a crack back to the base mesh, so the fine mesh travels with the crack tips. Dahal, Gupta, Kumar (2026).">
+<meta name="description" content="AMRC refines the mesh only where the material strength is about to be reached and coarsens the broken wake of a crack back to the base mesh, so the fine mesh travels with the crack tips. Dahal, Gupta, Kumar, Computer Methods in Applied Mechanics and Engineering (2027).">
 <meta property="og:title" content="AMRC: Adaptive Mesh Coarsening for Efficient Phase-Field Fracture Simulations">
 <meta property="og:description" content="A strength-based refinement indicator and a coarse crack band in the wake keep the fine mesh at the crack tips only. 20× faster than a uniform mesh for the surfing problem.">
 <meta property="og:type" content="website">
@@ -30,12 +30,12 @@
 
 <!-- =============================================================== header -->
 <header class="hero page">
-  <p class="eyebrow"><i style="--c:var(--amrc)"></i>AMRC · arXiv 2026</p>
+  <p class="eyebrow"><i style="--c:var(--amrc)"></i>AMRC · CMAME 2027</p>
   <h1>Adaptive Mesh Coarsening for Efficient <span class="nowrap">Phase-Field</span> Fracture Simulations</h1>
   <p class="authors"><a href="mailto:adahal8@gatech.edu">Aarosh Dahal</a><sup>1</sup>, Abhinav Gupta<sup>2</sup>, Aditya Kumar<sup>1,*</sup></p>
   <p class="affils"><span><sup>1</sup>Georgia Institute of Technology</span><span><sup>2</sup>Vanderbilt University</span><span><sup>*</sup>Corresponding author</span></p>
   <div class="links">
-    <a class="lb primary" href="https://arxiv.org/abs/2609.21201">
+    <a class="lb primary" href="https://doi.org/10.1016/j.cma.2026.119622">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
       Paper</a>
     <a class="lb" href="https://github.com/Aditya-Kumar-Lab-GT/AMRC">
@@ -77,13 +77,11 @@
     </div>
     <div class="vctrl"></div>
   </div>
-  <p class="cap"><b>Thermal shock of a ceramic slab.</b> All three meshes predict the same array of cracks. Both adaptive meshes first
-    refine the cooled edges where the cracks nucleate; after that, AMR stays refined along every crack, while AMRC refines only around the
-    crack tips and returns the wake to the coarse base mesh (<a href="#thermal">3.5</a>).</p>
-  <div class="keys"><span class="key refined">refined edges</span><span class="key active">active cells</span><span class="key crack">phase-field crack</span><span>the uniform mesh is drawn as a tint</span></div>
+  <p class="cap"><b>Thermal shock of a ceramic slab.</b> All three meshes predict the same array of cracks (<a href="#thermal">3.5</a>).</p>
+  <div class="keys"><span class="key refined">refined edges</span><span class="key active">active cells</span><span class="key crack">phase-field crack</span><span class="key tint">uniform mesh</span></div>
   <div class="kpis">
     <div><b>20×</b><span>faster than a uniform mesh for the surfing problem</span></div>
-    <div><b>≈ constant</b><span>AMRC element count as the crack grows in the surfing problem, while the AMR mesh grows with the crack length</span></div>
+    <div><b>≈ constant</b><span>AMRC element count as the crack grows, while the AMR mesh grows with the crack length</span></div>
     <div><b>329×</b><span>faster than a uniform mesh for the surfing problem, combined with Anderson acceleration and adaptive time stepping</span></div>
   </div>
 </section>
@@ -97,20 +95,20 @@
   <div class="points">
     <div>
       <span class="n">1</span>
-      <h4>Refine before it breaks</h4>
-      <p>An indicator derived from the material strength surface flags cells once the driving force reaches 90% of the strength, for
-        nucleation and propagation alike.</p>
+      <h4>Strength-based refinement indicator</h4>
+      <p>An indicator derived from the material strength surface flags a cell once its driving force reaches 90% of the value on the
+        strength surface, for nucleation and propagation alike.</p>
     </div>
     <div>
       <span class="n">2</span>
-      <h4>Coarsen what is broken</h4>
-      <p>Every new mesh is rebuilt by refining the fixed base mesh around the active cells only. The wake becomes a coarse crack band
-        that opens freely and carries no traction.</p>
+      <h4>Coarsening into a crack band</h4>
+      <p>Every new mesh is obtained by refining the fixed base mesh around the active cells only. The wake therefore returns to the base
+        mesh as a crack band that opens freely and carries no traction.</p>
     </div>
     <div>
       <span class="n">3</span>
       <h4>Parallel and open source</h4>
-      <p>FEniCSx (DOLFINx&nbsp;0.9) with PETSc solvers and parallel mesh refinement. Code for every problem is on GitHub.</p>
+      <p>FEniCSx (DOLFINx&nbsp;0.9) with PETSc solvers and parallel mesh refinement. The code for every problem is on GitHub.</p>
     </div>
   </div>
   <details class="tg" style="margin-top:36px">
@@ -136,9 +134,9 @@
 <!-- =============================================================== 02 method -->
 <section class="page sec" id="method">
   <h2><span class="sn">02</span>Method</h2>
-  <div class="text"><p>AMRC works with three meshes: a fixed, coarse <b>base mesh</b> \(\mathcal T_0\) of size \(h_0\), the
-    <b>current mesh</b> \(\mathcal T\) on which the equations are solved, and a <b>new mesh</b> \(\mathcal T_\text{new}\) that is always
-    rebuilt from \(\mathcal T_0\), never from \(\mathcal T\). This is what makes coarsening possible without a refinement history.</p></div>
+  <div class="text"><p>AMRC uses three meshes: the fixed, coarse <b>base mesh</b> \(\mathcal T_0\) with element size \(h_0\); the
+    <b>current mesh</b> \(\mathcal T\), on which the equations are solved; and the <b>new mesh</b> \(\mathcal T_\text{new}\), which is
+    always refined from \(\mathcal T_0\), never from \(\mathcal T\). Coarsening therefore requires no refinement history.</p></div>
 
   <h3><span class="sn">2.1</span>A refinement indicator from the strength surface</h3>
   <div class="eq">
@@ -148,50 +146,52 @@
     </div>
   </div>
   <p class="where">\(W\): strain energy and \(c_e\): strength term of the phase-field driving force, both evaluated with undegraded
-    stresses, \(v=1\); \(\mathbf X_K\): cell centroid; \(\theta=0.1\). Without the mask the indicator is \(-1\) when unstressed and \(\ge0\)
-    once the strength surface is violated, a necessary condition for any crack evolution, so it tells where and when at no extra cost. The
-    Heaviside mask (\(v_c=0.6\)) removes the crack core, which the unmasked indicator \(\bar I\) keeps active.</p>
+    stresses (\(v=1\)); \(\mathbf X_K\): cell centroid; \(\theta=0.1\). Without the mask, the indicator \(\bar I\) is \(-1\) in unstressed
+    material and \(\ge0\) where the strength surface is violated, a necessary condition for crack evolution; it requires no additional
+    solve. The Heaviside mask (\(v_c=0.6\)) deactivates the crack core, which \(\bar I\) keeps active.</p>
   <div class="gmc mt">
     <figure>
       <div class="mhead"><span class="mname"><i class="sw" style="--c:var(--amr)"></i>AMR · \(\bar I\)</span><span class="mname r">AMRC · \(\bar I_c\)<i class="sw" style="--c:var(--amrc)"></i></span></div>
       <div class="compare frame" data-start="50" data-label="Drag to compare the AMR and AMRC indicators">
         <img src="../assets/img/amrc_indicator_amr.webp" width="1600" height="514" alt="Surfing crack with the AMR indicator: active cells along the whole crack and a refined band along it">
-        <div class="top"><img src="../assets/img/amrc_indicator_amrc.webp" width="1600" height="514" alt="Same crack with the AMRC indicator: active cells form a crescent ahead of the tip; the wake is on the base mesh"></div>
+        <div class="top"><img src="../assets/img/amrc_indicator_amrc.webp" width="1600" height="514" alt="Surfing crack with the AMRC indicator: active cells form a crescent ahead of the tip; the wake is on the base mesh"></div>
         <div class="handle"><div class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="#121417" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div></div>
       </div>
     </figure>
-    <p class="cap" style="margin:0"><b>Same crack, two indicators</b> (surfing problem, \(t=0.82\) s; drag the handle). With \(\bar I\) the
-      active cells fill the crack along its whole length and the refined mesh follows it. With \(\bar I_c\) they form a crescent ahead of
-      the tip; the mesh is refined within \(r=3\varepsilon\) of them.</p>
+    <p class="cap" style="margin:0">Surfing problem at \(t=0.82\) s; drag the handle to compare. Left, AMR with \(\bar I\): the active
+      cells cover the whole crack, and the mesh is refined along its full length. Right, AMRC with \(\bar I_c\): the active cells form a
+      crescent ahead of the tip, and the mesh is refined only within \(r=3\varepsilon\) of them.</p>
   </div>
 
-  <h3><span class="sn">2.2</span>Rebuild from the base mesh</h3>
+  <h3><span class="sn">2.2</span>Remeshing from the base mesh</h3>
   <div class="steps">
     <figure>
       <div class="frame"><img src="../assets/img/amrc_how_1.webp" width="1000" height="704" loading="lazy" alt="Current mesh with active cells ahead of the crack tip"></div>
-      <figcaption><span class="n">1</span><b>Flag on \(\mathcal T\).</b> After each displacement solve, \(\bar I_c\) is evaluated at every cell
-        centroid; the active cells sit just ahead of the tip.</figcaption>
+      <figcaption><span class="n">1</span><b>Flag cells on \(\mathcal T\).</b> After each displacement solve, \(\bar I_c\) is evaluated at
+        every cell centroid; the active cells lie just ahead of the tip.</figcaption>
     </figure>
     <figure>
       <div class="frame"><img src="../assets/img/amrc_how_2.webp" width="1000" height="704" loading="lazy" alt="Base mesh with marked edges inside the refined window"></div>
-      <figcaption><span class="n">2</span><b>Mark \(\mathcal T_0\).</b> The active centroids \(\mathcal A\) are passed to the base mesh, and
-        every base-mesh edge whose midpoint lies within \(r=3\varepsilon\) of them is bisected, with conforming closure (red: first pass);
-        \(n\) passes give \(h_\text{min}=h_0/2^n\).</figcaption>
+      <figcaption><span class="n">2</span><b>Refine \(\mathcal T_0\).</b> The active centroids \(\mathcal A\) are passed to the base mesh,
+        and every edge whose midpoint lies within \(r=3\varepsilon\) of them is bisected; \(n\) such passes give
+        \(h_\text{min}=h_0/2^n\).</figcaption>
     </figure>
     <figure>
       <div class="frame"><img src="../assets/img/amrc_how_3.webp" width="1000" height="704" loading="lazy" alt="New mesh: refined window at the tip, base mesh in the wake"></div>
-      <figcaption><span class="n">3</span><b>Transfer to \(\mathcal T_\text{new}\).</b> Regions no longer flagged are not refined again, so the
-        wake is back at \(h_0\). The fields are interpolated onto \(\mathcal T_\text{new}\); in coarsened regions this amounts to
-        keeping their values at the base-mesh nodes.</figcaption>
+      <figcaption><span class="n">3</span><b>Transfer to \(\mathcal T_\text{new}\).</b> Regions that are no longer flagged are not refined,
+        so the wake returns to \(h_0\). The fields are interpolated onto \(\mathcal T_\text{new}\); in coarsened regions this keeps their
+        values at the base-mesh nodes.</figcaption>
     </figure>
   </div>
   <p class="fine">Two consecutive snapshots of an AMRC surfing run (\(\varepsilon=0.175\) mm, \(h_0=\varepsilon\),
-    \(h_\text{min}=\varepsilon/4\)); dashed line: the refined window around the active centroids (×). Remeshing runs inside the staggered
-    loop whenever an active cell is still coarse, so the phase field always evolves at \(h_\text{min}\) and refinement precedes nucleation.</p>
+    \(h_\text{min}=\varepsilon/4\)); dashed line: refined window around the active centroids (×). Remeshing is triggered inside the
+    staggered loop when an active cell is larger than \(1.5\,h_\text{min}\), so the phase field evolves only on cells of size
+    \(h_\text{min}\).</p>
 
   <h3><span class="sn">2.3</span>The crack band</h3>
-  <div class="text"><p>Once coarsened, the crack is a band of fully broken elements about \(h_0\) wide: irreversibility pins its phase field, and it
-    transmits neither normal nor shear traction. A base mesh with \(h_0\le2\varepsilon\) keeps the band straight and \(G\) at \(G_c\).</p></div>
+  <div class="text"><p>After coarsening, the crack is a band of fully broken elements of width comparable to \(h_0\). The irreversibility
+    constraint keeps its phase field near zero, and the band transmits neither normal nor shear traction. For \(h_0\le2\varepsilon\) the band
+    stays straight and \(G\) stays at about \(G_c\).</p></div>
 </section>
 
 <!-- =============================================================== 03 results -->
@@ -210,8 +210,8 @@
   <!-- 3.1 SENT -->
   <article class="case" id="sent">
     <div class="case-head"><h3><span class="sn">3.1</span>Single-edge notched plate in tension</h3><span class="tag">Quasi-static · 2D</span></div>
-    <p class="setup"><span class="lbl">Setup</span>A 1&nbsp;mm square plate with a 0.5&nbsp;mm edge notch, in plane strain, pulled until the
-      crack reaches the right edge.</p>
+    <p class="setup"><span class="lbl">Setup</span>A 1&nbsp;mm square plate with a 0.5&nbsp;mm edge notch, in plane strain, pulled until it is
+      completely severed.</p>
     <div class="cgrid">
       <figure>
         <div class="mhead"><span class="mname"><i class="sw" style="--c:var(--amr)"></i>AMR</span><span class="mname r">AMRC<i class="sw" style="--c:var(--amrc)"></i></span></div>
@@ -220,7 +220,7 @@
           <div class="top"><img src="../assets/img/amrc_sent_amrc_2000.webp" width="1400" height="800" loading="lazy" alt="AMRC mesh after fracture: base mesh along the crack, small refined window at the right edge"></div>
           <div class="handle"><div class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="#121417" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div></div>
         </div>
-        <p class="fine">Close-up of the crack path after fracture (notch: gray line); drag the handle to compare.</p>
+        <p class="fine">Close-up of the crack path after fracture; drag the handle to compare.</p>
       </figure>
       <div id="ch-sent"></div>
     </div>
@@ -243,25 +243,19 @@
       <div id="ch-surf"></div>
     </div>
     <div id="ch-open" class="mt">
-      <div class="ct">Crack opening<span class="u">vertical displacement along \(y=+2\varepsilon\) (top) and \(y=-2\varepsilon\) (bottom)</span></div>
-      <div class="seg sm" id="seg-open" role="group" aria-label="Time">
-        <button type="button" data-v="0.42" aria-pressed="false">t = 0.42 s</button>
-        <button type="button" data-v="0.62" aria-pressed="false">t = 0.62 s</button>
-        <button type="button" data-v="0.82" aria-pressed="false">t = 0.82 s</button>
-        <button type="button" data-v="1.00" aria-pressed="true">t = 1.00 s</button>
-      </div>
+      <div class="ct">Crack opening at <span class="tnow" id="t-open">t = 1.00 s</span><span class="u">vertical displacement along
+        \(y=\pm2\varepsilon\), interpolated between the outputs saved every 0.2 s</span></div>
     </div>
-    <p class="take"><span class="lbl">Result</span>Once the crack leaves the notch, \(G\) from the \(J\)-integral settles at \(G_c\) on all three
-      meshes. The crack openings along \(y=\pm2\varepsilon\) coincide as well, along the whole crack including the coarsened wake.</p>
-    <p class="fine">Video: AMRC run of the same benchmark from the companion AMRC-CLIP study (50 load steps); inset: close-up of the tip.
-      Opening profiles at the output times saved by the runs of this paper; the paper plots \(t=0.5\) s and \(0.9\) s.</p>
+    <p class="take"><span class="lbl">Result</span>Once the crack leaves the notch, \(G\) from the \(J\)-integral stays at about \(G_c\) on all
+      three meshes, and the crack openings along \(y=\pm2\varepsilon\) coincide along the whole crack, including the coarsened wake.</p>
+    <p class="fine">Video: AMRC run of the surfing problem; inset: close-up of the tip.</p>
   </article>
 
   <!-- 3.3 dynamic -->
   <article class="case" id="dynamic">
     <div class="case-head"><h3><span class="sn">3.3</span>Dynamic crack branching</h3><span class="tag">Dynamic · 2D</span></div>
-    <p class="setup"><span class="lbl">Setup</span>A glass plate, 100&nbsp;mm × 40&nbsp;mm with a 50&nbsp;mm edge crack, pulled by a
-      2&nbsp;MPa traction on its top and bottom edges, applied within 25&nbsp;ns.</p>
+    <p class="setup"><span class="lbl">Setup</span>A 100&nbsp;mm × 40&nbsp;mm glass plate with a 50&nbsp;mm edge crack, loaded by a 2&nbsp;MPa
+      traction on its top and bottom edges that is applied within 25&nbsp;ns and then held constant.</p>
     <div class="cgrid mid">
       <div class="vgroup" id="vg-dyn">
         <div class="mhead"><span class="mname"><i class="sw" style="--c:var(--amrc)"></i>AMRC</span><span class="mval"><b id="n-dy-c">–</b> elements</span></div>
@@ -276,10 +270,9 @@
         </div>
       </div>
     </div>
-    <p class="take"><span class="lbl">Result</span>The crack branches at about two-thirds of the plate length. The active set and the refined
-      window split with it, with no special treatment, and the branching point ends up on the base mesh. The energies of the three meshes coincide.</p>
-    <p class="fine">Video: AMRC run of the same benchmark from the companion AMRC-CLIP study. Curves: runs of this paper; the recorded AMR and
-      AMRC energies end at 41.9&nbsp;µs and 46.9&nbsp;µs.</p>
+    <p class="take"><span class="lbl">Result</span>The crack branches at about two-thirds of the plate length, and the active set and the
+      refined window split with it without any special treatment.</p>
+    <p class="fine">Video: AMRC run of the dynamic branching problem.</p>
   </article>
 
   <!-- 3.4 rod -->
@@ -305,9 +298,9 @@
         <div id="ch-rod-n"></div>
       </div>
     </div>
-    <p class="take"><span class="lbl">Result</span>Under a uniform stress nothing marks where the crack will appear. The indicator refines
-      around the weakest cubes before the phase field moves, so nucleation is resolved at \(h_\text{min}\), and after fracture AMRC is back on
-      the base mesh. The response is linear up to about 38&nbsp;MPa; AMRC and the uniform mesh give the same strength and crack.</p>
+    <p class="take"><span class="lbl">Result</span>Under a uniform stress the indicator refines around the weakest zones before the phase
+      field evolves, so nucleation is resolved at \(h_\text{min}\), and after fracture AMRC returns to the base mesh. The response is linear up
+      to about 38&nbsp;MPa; AMRC and the uniform mesh give the same strength and crack.</p>
     <p class="fine">One quarter of the rod is simulated; the renders mirror it to show three quarters.</p>
   </article>
 
@@ -329,23 +322,22 @@
       </div>
       <div id="ch-thermal"></div>
     </div>
-    <p class="take"><span class="lbl">Result</span>The indicator first refines the whole cooled boundary layer, where an array of cracks
-      nucleates: both adaptive meshes jump to 173,690 elements at \(t\approx0.008\) s. Once the cracks have formed, that refinement is
-      released. AMR then stays refined along every crack and keeps growing with the total crack length, to about 275,000 elements by
-      \(t=0.4\) s, while AMRC keeps a refined window only at the crack tips, so from \(t\approx0.02\) s on its count stays between about
-      70,000 and 83,000.</p>
+    <p class="take"><span class="lbl">Result</span>The indicator first refines the entire cooled boundary layer, where an array of cracks
+      nucleates; both adaptive meshes reach 173,690 elements at \(t\approx0.008\) s. Once the cracks have formed, this refinement is
+      released. AMR then stays refined along every crack and grows with the total crack length, to about 275,000 elements at \(t=0.4\) s,
+      whereas AMRC stays refined only at the crack tips, with 70,000 to 83,000 elements from \(t\approx0.02\) s on.</p>
   </article>
 </section>
 
 <!-- =============================================================== 04 cost -->
 <section class="page sec" id="cost">
   <h2><span class="sn">04</span>Cost</h2>
-  <div class="text"><p>In the surfing problem the AMR mesh grows in proportion to the crack length, while the AMRC mesh stays within a few
-    percent of the base mesh: every remeshing removes as many elements from the wake as it adds ahead of the tip.</p></div>
+  <div class="text"><p>In the surfing problem, the AMR mesh grows in proportion to the crack length, while the AMRC mesh stays within a
+    few percent of the base mesh: each remeshing removes about as many elements from the wake as it adds ahead of the tip.</p></div>
   <div class="kpis">
     <div><b>364,265</b><span>elements on the uniform mesh</span></div>
     <div><b>24,594 <span class="arr">→</span> 43,079</b><span>AMR, from the base mesh to \(t=1\) s, and still growing</span></div>
-    <div><b>25,772</b><span>AMRC at \(t=1\) s, near the base mesh</span></div>
+    <div><b>25,772</b><span>AMRC at \(t=1\) s</span></div>
   </div>
   <div class="mt card">
     <p class="btitle">Wall time, surfing problem</p>
@@ -360,11 +352,14 @@
 <!-- =============================================================== 05 citation -->
 <section class="page sec" id="cite">
   <h2><span class="sn">05</span>Citation</h2>
-  <div class="bib"><button type="button">Copy</button><pre>@article{dahal2026amrc,
+  <div class="bib"><button type="button">Copy</button><pre>@article{dahal2027amrc,
   title   = {Adaptive Mesh Coarsening for Efficient Phase-Field Fracture Simulations},
   author  = {Dahal, Aarosh and Gupta, Abhinav and Kumar, Aditya},
-  journal = {arXiv preprint arXiv:2609.21201},
-  year    = {2026}
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  volume  = {464},
+  pages   = {119622},
+  year    = {2027},
+  doi     = {10.1016/j.cma.2026.119622}
 }</pre></div>
   <p class="codelink">Code for every problem: <a href="https://github.com/Aditya-Kumar-Lab-GT/AMRC">github.com/Aditya-Kumar-Lab-GT/AMRC</a></p>
   <a class="next" href="../amrc-clip/">
@@ -434,36 +429,72 @@
     hlines: [{ y: D.Gc }], series: three(sf, "G"),
     tipX: t2, tipY: function (v) { return v.toFixed(4) + " N/mm"; }
   });
-  S.videoGroup("#vg-surf", {
-    meta: vs, label: function (i, m) { return t2(m.t[i]); },
-    counters: [{ el: "#n-sf-c", meta: vs, key: "cells" }],
-    charts: [{ chart: chS, x: vs.t }]
-  });
-
-  // ---------------- 3.2 crack opening along y = +/- 2 eps (one chart, a tab per saved output time)
-  var op = D.opening;
-  function opening(tk) {
-    var s = [];
-    [["uniform", "Uniform mesh"], ["amr", "AMR"], ["amrc", "AMRC"]].forEach(function (r) {
-      ["up", "lo"].forEach(function (side, k) {
-        var base = { legendName: r[1], name: r[1] + (side === "up" ? ", top" : ", bottom"), legend: k === 0, x: op.x, y: op[r[0]][tk][side] };
-        if (r[0] === "uniform") { base.ref = true; base.width = 7; }
-        else { base.color = r[0] === "amr" ? C.amr : C.amrc; if (r[0] === "amr") base.dash = "6 4"; }
-        s.push(base);
-      });
+  // ---------------- 3.2 crack opening along y = +/- 2 eps, following the video
+  // The runs saved the fields every 0.2 s (op.t). For a video frame in between, the two neighbouring outputs
+  // are shifted so that their crack tips sit at the current tip, taken from the run the video shows (op.vtip),
+  // and blended linearly in time; at the saved outputs the curves are the computed ones.
+  var op = D.opening, vt = op.vtip;
+  var gx = [];
+  for (var q = 0; q < op.n; q++) gx.push(op.x0 + q * op.dx);
+  function lin(xs, ys, x) {
+    if (x <= xs[0]) return ys[0];
+    for (var k = 1; k < xs.length; k++) if (x <= xs[k]) return ys[k - 1] + (x - xs[k - 1]) / (xs[k] - xs[k - 1]) * (ys[k] - ys[k - 1]);
+    return ys[ys.length - 1];
+  }
+  function onGrid(a, x) {   // linear on the 0.1 mm grid; a shifted profile is extended linearly past the ends (slope over 1 mm)
+    var f = (x - op.x0) / op.dx, N = op.n - 1;
+    if (f <= 0) return a[0] + f * (a[10] - a[0]) / 10;
+    if (f >= N) return a[N] + (f - N) * (a[N] - a[N - 10]) / 10;
+    var k = Math.floor(f);
+    return a[k] + (f - k) * (a[k + 1] - a[k]);
+  }
+  function profiles(run, t) {
+    var T = op.t, R = op[run], k = 0;
+    while (k < T.length - 2 && t > T[k + 1]) k++;
+    var w = Math.max(0, Math.min(1, (t - T[k]) / (T[k + 1] - T[k])));
+    var a = R.tip[k], b = R.tip[k + 1];
+    var va = lin(vt.t, vt.x, T[k]), vb = lin(vt.t, vt.x, T[k + 1]);
+    var tip = vb - va > 1e-6 ? a + (lin(vt.t, vt.x, t) - va) / (vb - va) * (b - a) : a + w * (b - a);
+    var out = { tip: tip, up: [], lo: [] };
+    ["up", "lo"].forEach(function (side) {
+      var P = R[side][k], Q = R[side][k + 1];
+      for (var i = 0; i < op.n; i++) out[side].push((1 - w) * onGrid(P, gx[i] - (tip - a)) + w * onGrid(Q, gx[i] - (tip - b)));
     });
-    var tip = op.tip.amrc[tk];
-    return { series: s, vbands: [{ from: tip - 0.04, to: tip + 0.04, color: "#c4c9d0", label: "crack tip (AMRC)" }] };
+    return out;
+  }
+  var opSeries = [];
+  [["uniform", "Uniform mesh"], ["amr", "AMR"], ["amrc", "AMRC"]].forEach(function (r) {
+    ["up", "lo"].forEach(function (side, k) {
+      var s = { legendName: r[1], name: r[1] + (side === "up" ? ", top" : ", bottom"), legend: k === 0, x: gx, y: [], run: r[0], side: side };
+      if (r[0] === "uniform") { s.ref = true; s.width = 7; }
+      else { s.color = C[r[0]]; if (r[0] === "amr") s.dash = "6 4"; }
+      opSeries.push(s);
+    });
+  });
+  var tOpen = document.getElementById("t-open");
+  function setOpening(t, chart) {
+    var cur = {};
+    ["uniform", "amr", "amrc"].forEach(function (run) { cur[run] = profiles(run, t); });
+    opSeries.forEach(function (s) { s.y = cur[s.run][s.side]; });
+    var tip = cur.amrc.tip;
+    var vb = [{ from: tip - 0.04, to: tip + 0.04, color: "#c4c9d0", label: "crack tip (AMRC)" }];
+    if (tOpen) tOpen.textContent = t2(t);
+    if (chart) { chart.cfg.vbands = vb; chart.render(); }
+    return vb;
   }
   var mm = function (v) { return (v >= 0 ? "+" : "") + v.toFixed(4) + " mm"; };
-  var o0 = opening("1.00");
   var chO = S.lineChart("#ch-open", {
     height: 270, ml: 62, x: { label: "x (mm)", min: 0, max: 30, ticks: 6 },
     y: { label: "u<tspan baseline-shift='sub' font-size='9'>y</tspan> (mm)", min: -0.025, max: 0.025, ticks: 4, fmt: function (v) { return v === 0 ? "0" : v.toFixed(3); } },
-    series: o0.series, vbands: o0.vbands,
+    series: opSeries, vbands: setOpening(op.t[op.t.length - 1]),
     tipX: function (v) { return "x = " + v.toFixed(2) + " mm"; }, tipY: mm
   });
-  S.seg("#seg-open", function (k) { chO.update(opening(k)); });
+  S.videoGroup("#vg-surf", {
+    meta: vs, label: function (i, m) { return t2(m.t[i]); },
+    counters: [{ el: "#n-sf-c", meta: vs, key: "cells" }],
+    charts: [{ chart: chS, x: vs.t }],
+    onFrame: function (i) { setOpening(vs.t[i], chO); }
+  });
 
   // ---------------- 3.3 dynamic branching (one chart, two tabs)
   var dy = D.dynamic, vd = V.amrc_dynamic;
@@ -519,16 +550,16 @@
   });
   var snaps = [
     { k: "A", run: "amrc", i: 9, img: "../assets/img/amrc_rod_A.webp",
-      caption: "<b>Elastic loading.</b> Up to about 95% of the strength the mesh is the base mesh: nothing is flagged yet.",
+      caption: "<b>Elastic loading.</b> Up to about 90% of the tensile strength, no cell is flagged and the mesh is the base mesh.",
       alt: "Rod on the base mesh during elastic loading" },
     { k: "B", run: "amrc", i: 71, img: "../assets/img/amrc_rod_B.webp",
-      caption: "<b>Just before nucleation.</b> The indicator flags the weakest cubes (green) all over the rod and the mesh is refined around them before the phase field moves. A few steps later the count peaks at about 1.7&nbsp;×&nbsp;10<sup>6</sup> elements.",
+      caption: "<b>Just before nucleation.</b> The indicator flags the weakest zones (green) throughout the rod, and the mesh is refined around them before the phase field evolves. A few steps later the element count peaks at about 1.7&nbsp;×&nbsp;10<sup>6</sup>.",
       alt: "Rod with refined patches around the weakest subdomains, just before nucleation" },
     { k: "C", run: "amr", i: 81, img: "../assets/img/amrc_rod_C_amr.webp",
-      caption: "<b>After fracture, AMR.</b> A severing crack forms perpendicular to the axis and the stress drops. Without coarsening, the surroundings of the crack stay refined.",
+      caption: "<b>After fracture, AMR.</b> A crack perpendicular to the axis severs the rod and the stress drops. Without coarsening, the mesh around the crack stays refined.",
       alt: "Rod after fracture with AMR: refined around the crack" },
     { k: "D", run: "amrc", i: 91, img: "../assets/img/amrc_rod_D_amrc.webp",
-      caption: "<b>After fracture, AMRC.</b> The mesh is back to the base mesh, and the crack is carried by a band of broken base elements.",
+      caption: "<b>After fracture, AMRC.</b> The mesh has returned to the base mesh; the crack is a band of fully broken base-mesh elements.",
       alt: "Rod after fracture with AMRC: base mesh with a crack band" }];
   function markers(active) {
     return snaps.map(function (s, j) {

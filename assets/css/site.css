@@ -209,6 +209,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--amr); outline-offset:
 .key.active::before { background: var(--active); }
 .key.refined::before { background: var(--refined); width: 14px; height: 2px; border-radius: 1px; }
 .key.crack::before { background: linear-gradient(90deg, #610619, #ed541f, #fca833); }
+.key.tint::before { background: #bcd0f3; }   /* the uniform mesh, drawn as a solid tint (render2d.py) */
 
 /* ================================================================== 5  key numbers, points */
 .kpis {
@@ -267,6 +268,7 @@ details.take-more { padding-left: 66px; max-width: calc(var(--text) + 66px); }
 .card { padding-bottom: 14px; }
 .chart .ct { font-size: 14px; font-weight: 600; color: var(--ink); margin: 0 0 4px; line-height: 1.4; }
 .chart .ct .u { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.chart .ct .tnow { font-variant-numeric: tabular-nums; }
 .chart .cs { font-size: 12.5px; color: var(--muted); margin: -2px 0 5px; }
 .legend { display: flex; flex-wrap: wrap; gap: 3px 16px; font-size: 12.5px; color: var(--ink-2); margin: 0 0 4px; }
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
@@ -297,18 +299,21 @@ details.take-more { padding-left: 66px; max-width: calc(var(--text) + 66px); }
 .tip .tr i { width: 10px; height: 2px; display: inline-block; }
 .tip .tr b { font-variant-numeric: tabular-nums; font-weight: 600; margin-left: auto; padding-left: 12px; }
 
-/* tabs: page-level (.seg) and chart-level (.seg.sm) */
-.seg { display: inline-flex; gap: 24px; border-bottom: 1px solid var(--line); margin: 20px 0 0; }
+/* toggle buttons: page-level (.seg) and chart-level (.seg.sm). Outlined white pills with a shadow,
+   the selected one filled, so they read as buttons on white and on the gray chart cards alike. */
+.seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
 .seg button {
-  -webkit-appearance: none; appearance: none; background: none; border: 0; border-bottom: 2px solid transparent;
-  margin-bottom: -1px; padding: 4px 0 8px; font: 500 14px/1.3 var(--font); color: var(--muted); cursor: pointer;
+  -webkit-appearance: none; appearance: none; background: #fff; border: 1px solid var(--line-2); border-radius: 999px;
+  padding: 7px 16px; font: 500 14px/1.3 var(--font); color: var(--ink-2); cursor: pointer;
+  box-shadow: 0 1px 2px rgba(18, 20, 23, 0.08); transition: border-color 0.12s, background-color 0.12s, color 0.12s;
 }
-.seg button:hover { color: var(--ink); }
-.seg button[aria-pressed=true] { color: var(--ink); border-bottom-color: var(--ink); }
+.seg button:hover { border-color: var(--ink); color: var(--ink); }
+.seg button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: none; cursor: default; }
 .seg button:focus-visible { outline: 2px solid var(--amr); outline-offset: 2px; }
-.seg button .sub { color: var(--faint); font-weight: 400; margin-left: 5px; }
-.seg.sm { display: flex; gap: 18px; margin: 0 0 8px; }
-.seg.sm button { font-size: 13px; font-weight: 600; padding: 0 0 6px; }
+.seg button .sub { color: var(--faint); font-weight: 400; margin-left: 6px; }
+.seg button[aria-pressed=true] .sub { color: rgba(255, 255, 255, 0.68); }
+.seg.sm { gap: 6px; margin: 2px 0 10px; }
+.seg.sm button { font-size: 13px; padding: 5px 13px; }
 
 .bars { display: grid; gap: 7px; margin: 10px 0 0; }
 .bar { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: center; }
